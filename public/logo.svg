@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <linearGradient id="vp-bg" x1="16" y1="16" x2="240" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B111A"/>
+      <stop offset="100%" stop-color="#131C2B"/>
+    </linearGradient>
+    <linearGradient id="vp-sail" x1="128" y1="48" x2="208" y2="196" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#14B8A6"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="232" height="232" rx="56" fill="url(#vp-bg)" stroke="#243247" stroke-width="6"/>
+  <!-- Left minimalist display pane (V-left stroke) -->
+  <path d="M58 64 L104 64 L128 156 L100 192 L58 64 Z" fill="#F1F5F9"/>
+  <!-- Right glowing sail pane (V-right stroke) -->
+  <path d="M198 64 L152 64 L116 192 L148 192 L198 64 Z" fill="url(#vp-sail)"/>
+  <!-- Subtle horizon baseline -->
+  <rect x="64" y="206" width="128" height="8" rx="4" fill="#334155"/>
+</svg>

@@ -1,0 +1,275 @@
+/* hallmark: bespoke dark-first borderless cockpit with dynamic atmospheric cards */
+@import "tailwindcss";
+@import "react-grid-layout/css/styles.css";
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --font-sans: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+  --bg-app: #070a0f;
+  --bg-surface: #11161f;
+  --bg-elevated: #171f2b;
+  --bg-tile: rgba(255, 255, 255, 0.035);
+  --bg-hover: rgba(255, 255, 255, 0.075);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.15);
+  --positive: #22c55e;
+  --negative: #f43f5e;
+  --warning: #f59e0b;
+  --card-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+  --radius-card: 18px;
+  --radius-control: 10px;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-app: #edf1f7;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f5f7fb;
+  --bg-tile: rgba(15, 23, 42, 0.035);
+  --bg-hover: rgba(15, 23, 42, 0.065);
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.18);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent: #0284c7;
+  --accent-soft: rgba(2, 132, 199, 0.12);
+  --positive: #16a34a;
+  --negative: #e11d48;
+  --warning: #d97706;
+  --card-shadow: 0 8px 28px rgba(15, 23, 42, 0.07);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow-x: clip;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+#root {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+input[type="range"] {
+  accent-color: var(--accent);
+}
+
+/* Free 2D React Grid Layout + 8-direction resize handles */
+.react-grid-item {
+  transition: transform 160ms ease, opacity 160ms ease;
+}
+.react-grid-item.cssTransforms.resizing,
+.react-grid-item.react-draggable-dragging {
+  transition: none;
+  z-index: 30;
+}
+.react-grid-item.react-grid-placeholder {
+  background: var(--accent-soft) !important;
+  border: 2px dashed var(--accent) !important;
+  border-radius: var(--radius-card);
+  opacity: 0.9 !important;
+}
+
+/* Reset default RGL handle background image */
+.react-grid-item > .react-resizable-handle {
+  background-image: none !important;
+  z-index: 20;
+}
+.react-grid-item > .react-resizable-handle::after {
+  content: "";
+  position: absolute;
+  border: none;
+  opacity: 0;
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+.react-grid-item:hover > .react-resizable-handle::after {
+  opacity: 0.85;
+}
+
+/* Horizontal resize edges (East / West) */
+.react-grid-item > .react-resizable-handle-e,
+.react-grid-item > .react-resizable-handle-w {
+  top: 16px;
+  bottom: 16px;
+  width: 12px;
+  height: auto;
+  margin-top: 0;
+  transform: none;
+  cursor: ew-resize;
+}
+.react-grid-item > .react-resizable-handle-e {
+  right: -4px;
+}
+.react-grid-item > .react-resizable-handle-w {
+  left: -4px;
+}
+.react-grid-item > .react-resizable-handle-e::after,
+.react-grid-item > .react-resizable-handle-w::after {
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 36px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+/* Vertical resize edges (North / South) */
+.react-grid-item > .react-resizable-handle-n,
+.react-grid-item > .react-resizable-handle-s {
+  left: 16px;
+  right: 16px;
+  height: 12px;
+  width: auto;
+  margin-left: 0;
+  transform: none;
+  cursor: ns-resize;
+}
+.react-grid-item > .react-resizable-handle-n {
+  top: -4px;
+}
+.react-grid-item > .react-resizable-handle-s {
+  bottom: -4px;
+}
+.react-grid-item > .react-resizable-handle-n::after,
+.react-grid-item > .react-resizable-handle-s::after {
+  top: 50%;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+/* Corner resize handles (SE, SW, NE, NW) */
+.react-grid-item > .react-resizable-handle-se,
+.react-grid-item > .react-resizable-handle-sw,
+.react-grid-item > .react-resizable-handle-ne,
+.react-grid-item > .react-resizable-handle-nw {
+  width: 18px;
+  height: 18px;
+  transform: none;
+}
+.react-grid-item > .react-resizable-handle-se {
+  right: 0;
+  bottom: 0;
+  cursor: nwse-resize;
+}
+.react-grid-item > .react-resizable-handle-sw {
+  left: 0;
+  bottom: 0;
+  cursor: nesw-resize;
+}
+.react-grid-item > .react-resizable-handle-ne {
+  right: 0;
+  top: 0;
+  cursor: nesw-resize;
+}
+.react-grid-item > .react-resizable-handle-nw {
+  left: 0;
+  top: 0;
+  cursor: nwse-resize;
+}
+.react-grid-item > .react-resizable-handle-se::after {
+  right: 5px;
+  bottom: 5px;
+  width: 9px;
+  height: 9px;
+  border-right: 2.5px solid var(--accent);
+  border-bottom: 2.5px solid var(--accent);
+  border-radius: 0 0 3px 0;
+  opacity: 0.7;
+}
+.react-grid-item > .react-resizable-handle-sw::after {
+  left: 5px;
+  bottom: 5px;
+  width: 9px;
+  height: 9px;
+  border-left: 2.5px solid var(--accent);
+  border-bottom: 2.5px solid var(--accent);
+  border-radius: 0 0 0 3px;
+}
+.react-grid-item > .react-resizable-handle-ne::after {
+  right: 5px;
+  top: 5px;
+  width: 9px;
+  height: 9px;
+  border-right: 2.5px solid var(--accent);
+  border-top: 2.5px solid var(--accent);
+  border-radius: 0 3px 0 0;
+}
+.react-grid-item > .react-resizable-handle-nw::after {
+  left: 5px;
+  top: 5px;
+  width: 9px;
+  height: 9px;
+  border-left: 2.5px solid var(--accent);
+  border-top: 2.5px solid var(--accent);
+  border-radius: 3px 0 0 0;
+}
+
+/* Subtle atmospheric animations for dynamic weather card */
+@keyframes db-twinkle {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.95; }
+}
+@keyframes db-rain {
+  0% { transform: translateY(-10px); opacity: 0; }
+  30% { opacity: 0.55; }
+  100% { transform: translateY(28px); opacity: 0; }
+}
+.animate-twinkle {
+  animation: db-twinkle 3.4s ease-in-out infinite;
+}
+.animate-rain {
+  animation: db-rain 1.3s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .react-grid-item,
+  .animate-twinkle,
+  .animate-rain,
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,145 @@
+import { detectDefaultLanguage } from './i18n';
+import type { DeskBoardConfig, ShortcutItem } from '../types/dashboard';
+
+export const DEFAULT_SHORTCUTS: ShortcutItem[] = [
+  {
+    id: 'sc-downloads',
+    label: 'Downloads',
+    target: '%USERPROFILE%\\Downloads',
+    kind: 'folder',
+    color: '#14b8a6',
+  },
+  {
+    id: 'sc-documents',
+    label: 'Documents',
+    target: '%USERPROFILE%\\Documents',
+    kind: 'folder',
+    color: '#38bdf8',
+  },
+  {
+    id: 'sc-desktop',
+    label: 'Desktop',
+    target: '%USERPROFILE%\\Desktop',
+    kind: 'folder',
+    color: '#6366f1',
+  },
+  {
+    id: 'sc-explorer',
+    label: 'Explorer',
+    target: 'explorer.exe',
+    kind: 'app',
+    color: '#f59e0b',
+  },
+  {
+    id: 'sc-terminal',
+    label: 'Terminal',
+    target: 'wt.exe',
+    kind: 'app',
+    color: '#22c55e',
+  },
+  {
+    id: 'sc-taskmgr',
+    label: 'Task Manager',
+    target: 'taskmgr.exe',
+    kind: 'app',
+    color: '#fb7185',
+  },
+  {
+    id: 'sc-calc',
+    label: 'Calculator',
+    target: 'calc.exe',
+    kind: 'app',
+    color: '#a855f7',
+  },
+  {
+    id: 'sc-notepad',
+    label: 'Notepad',
+    target: 'notepad.exe',
+    kind: 'app',
+    color: '#94a3b8',
+  },
+];
+
+const initialLang = detectDefaultLanguage();
+
+export const DEFAULT_CONFIG: DeskBoardConfig = {
+  version: 2,
+  language: initialLang,
+  theme: 'dark',
+  accentColor: '#38bdf8',
+  borderless: true,
+  monitorIndex: null,
+  activePageId: 'main',
+  pages: [
+    {
+      id: 'main',
+      name: initialLang === 'es' ? 'Principal' : 'Main',
+      widgets: [
+        {
+          id: 'w-clock',
+          type: 'clock',
+          title: initialLang === 'es' ? 'Reloj' : 'Clock',
+          x: 0,
+          y: 0,
+          w: 3,
+          h: 3,
+          config: { showSeconds: true, hour12: false, localTimeZone: '' },
+        },
+        {
+          id: 'w-weather',
+          type: 'weather',
+          title: initialLang === 'es' ? 'Clima' : 'Weather',
+          x: 3,
+          y: 0,
+          w: 3,
+          h: 3,
+          config: { city: initialLang === 'es' ? 'Madrid' : 'New York' },
+        },
+        {
+          id: 'w-market',
+          type: 'market-chart',
+          title: initialLang === 'es' ? 'BTC y Acciones' : 'BTC & Stocks',
+          x: 6,
+          y: 0,
+          w: 6,
+          h: 5,
+          config: {
+            symbols: ['BTC-USD', 'ETH-USD', 'NVDA', 'AAPL', 'MSFT', 'SPY'],
+            activeSymbol: 'BTC-USD',
+            range: '1d',
+          },
+        },
+        {
+          id: 'w-perf',
+          type: 'performance',
+          title: initialLang === 'es' ? 'Rendimiento del sistema' : 'System Performance',
+          x: 0,
+          y: 3,
+          w: 6,
+          h: 4,
+          config: { refreshMs: 1000, visibleMetrics: ['gpu', 'ram', 'wifi', 'cpu'] },
+        },
+        {
+          id: 'w-audio',
+          type: 'audio-mixer',
+          title: initialLang === 'es' ? 'Audio por aplicación' : 'Per-App Audio',
+          x: 6,
+          y: 5,
+          w: 6,
+          h: 4,
+          config: { refreshMs: 3000 },
+        },
+        {
+          id: 'w-shortcuts',
+          type: 'shortcuts',
+          title: initialLang === 'es' ? 'Atajos Windows' : 'Windows Shortcuts',
+          x: 0,
+          y: 7,
+          w: 6,
+          h: 2,
+          config: { items: DEFAULT_SHORTCUTS },
+        },
+      ],
+    },
+  ],
+};
