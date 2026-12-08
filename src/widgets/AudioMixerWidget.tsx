@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshCw, Volume2, VolumeX } from 'lucide-react';
-import { useI18n } from '../lib/i18n';
+import { localizeAudioAppName, useI18n } from '../lib/i18n';
 import {
   getAudioSessions,
   setAppMute,
@@ -121,7 +121,7 @@ export function AudioMixerWidget({ widget }: WidgetProps) {
         <button
           type="button"
           onClick={handleMasterMute}
-          title={audio.masterMuted ? 'Activar audio general' : 'Silenciar audio general'}
+          title={audio.masterMuted ? t('unmute') : t('mute')}
           className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl transition-colors ${
             audio.masterMuted
               ? 'bg-rose-500/15 text-rose-400'
@@ -145,7 +145,7 @@ export function AudioMixerWidget({ widget }: WidgetProps) {
         <button
           type="button"
           onClick={() => void load()}
-          title="Actualizar apps con audio"
+          title={t('refresh')}
           className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -167,7 +167,7 @@ export function AudioMixerWidget({ widget }: WidgetProps) {
               <button
                 type="button"
                 onClick={() => handleAppMute(s.pid, s.muted)}
-                title={s.muted ? `Activar ${s.name}` : `Silenciar ${s.name}`}
+                title={s.muted ? t('unmute') : t('mute')}
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ${
                   s.muted
                     ? 'bg-rose-500/15 text-rose-400'
@@ -183,9 +183,9 @@ export function AudioMixerWidget({ widget }: WidgetProps) {
                       ? 'font-semibold text-[var(--text-primary)]'
                       : 'text-[var(--text-secondary)]'
                   }`}
-                  title={`${s.name} (PID ${s.pid})`}
+                  title={`${localizeAudioAppName(s.name, t)} (PID ${s.pid})`}
                 >
-                  {s.name}
+                  {localizeAudioAppName(s.name, t)}
                 </span>
               </div>
               <VolumeBarSlider

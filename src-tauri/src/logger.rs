@@ -42,7 +42,7 @@ impl LoggerState {
             buffer: Mutex::new(initial),
             log_path,
         };
-        state.log("SYSTEM", "VelaPane v2.0.0 iniciado");
+        state.log("SYSTEM", "VelaPane v2.0.1 iniciado");
         state
     }
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Cpu, Gpu, MemoryStick, Wifi } from 'lucide-react';
-import { useI18n } from '../lib/i18n';
+import { useI18n, type MessageKey } from '../lib/i18n';
 import { getSystemMetrics } from '../lib/tauri';
 import type { SystemMetrics, WidgetProps } from '../types/dashboard';
 
@@ -11,7 +11,7 @@ interface TimedSample {
 
 interface ThermalStyle {
   badgeClass: string;
-  label: string;
+  labelKey: MessageKey;
   barColor: string;
 }
 
@@ -19,27 +19,27 @@ function getGpuThermalStyle(tempC: number): ThermalStyle {
   if (tempC < 60) {
     return {
       badgeClass: 'bg-emerald-500/15 text-emerald-400',
-      label: 'Óptima',
+      labelKey: 'gpuOpt',
       barColor: '#10b981',
     };
   }
   if (tempC < 75) {
     return {
       badgeClass: 'bg-amber-500/15 text-amber-400',
-      label: 'Tibia',
+      labelKey: 'gpuWarm',
       barColor: '#f59e0b',
     };
   }
   if (tempC < 85) {
     return {
       badgeClass: 'bg-orange-500/18 text-orange-400',
-      label: 'Caliente',
+      labelKey: 'gpuHot',
       barColor: '#f97316',
     };
   }
   return {
     badgeClass: 'bg-rose-500/20 text-rose-400',
-    label: 'Alta',
+    labelKey: 'gpuHigh',
     barColor: '#f43f5e',
   };
 }
@@ -282,7 +282,7 @@ export function PerformanceWidget({ widget }: WidgetProps) {
           </span>
           {gpu && thermal ? (
             <span
-              title={`Temperatura GPU: ${thermal.label}`}
+              title={`${t('gpuTempLabel')}: ${t(thermal.labelKey)}`}
               className={`rounded-full px-2.5 py-0.5 font-mono-num text-[11px] font-semibold transition-colors ${thermal.badgeClass}`}
             >
               {Math.round(gpu.temperatureC)}°C

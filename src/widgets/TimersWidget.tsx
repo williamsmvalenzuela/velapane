@@ -131,7 +131,7 @@ export function TimersWidget({ widget, onUpdateConfig }: WidgetProps) {
         : 0;
     const label =
       (overrideLabel ?? newLabel).trim() ||
-      (mode === 'timer' ? `Temporizador ${items.length + 1}` : `Cronómetro ${items.length + 1}`);
+      (mode === 'timer' ? `${t('timer')} ${items.length + 1}` : `${t('stopwatch')} ${items.length + 1}`);
 
     const entry: TimerEntry = {
       id: `tm-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -275,7 +275,7 @@ export function TimersWidget({ widget, onUpdateConfig }: WidgetProps) {
                 <button
                   key={p.label}
                   type="button"
-                  onClick={() => handleAdd(p.ms, 'timer', newLabel || `Temporizador ${p.label}`)}
+                  onClick={() => handleAdd(p.ms, 'timer', newLabel || `${t('timer')} ${p.label}`)}
                   className="rounded-lg bg-[var(--bg-surface)] px-2 py-1 font-mono-num text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                 >
                   {p.label}
@@ -368,7 +368,7 @@ export function TimersWidget({ widget, onUpdateConfig }: WidgetProps) {
                     <button
                       type="button"
                       onClick={() => toggleRun(item.id)}
-                      title={item.running ? 'Pausar' : 'Iniciar'}
+                      title={item.running ? t('pause') : t('start')}
                       className="flex h-7 w-7 items-center justify-center rounded-xl bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--accent)] hover:text-[#070a0f]"
                     >
                       {item.running ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
@@ -376,7 +376,7 @@ export function TimersWidget({ widget, onUpdateConfig }: WidgetProps) {
                     <button
                       type="button"
                       onClick={() => resetItem(item.id)}
-                      title="Reiniciar"
+                      title={t('resetItem')}
                       className="flex h-7 w-7 items-center justify-center rounded-xl bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
@@ -384,7 +384,7 @@ export function TimersWidget({ widget, onUpdateConfig }: WidgetProps) {
                     <button
                       type="button"
                       onClick={() => removeItem(item.id)}
-                      title="Eliminar"
+                      title={t('remove')}
                       className="flex h-7 w-7 items-center justify-center rounded-xl bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--negative)]"
                     >
                       <Trash2 className="h-3.5 w-3.5" />

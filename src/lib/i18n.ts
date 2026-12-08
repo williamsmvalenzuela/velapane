@@ -152,6 +152,16 @@ const MESSAGES = {
     embedEmptyUrl: 'Escribe una URL arriba y pulsa "Ir y guardar" para recordar siempre esta página web.',
     embedEmptyHtml: 'Configura tu código HTML personalizado desde el ícono de ajustes del widget.',
     invalidUrl: 'Solo se permiten URLs http:// o https://',
+    refresh: 'Actualizar',
+    mute: 'Silenciar',
+    unmute: 'Activar sonido',
+    remove: 'Quitar',
+    pause: 'Pausar',
+    resetItem: 'Reiniciar',
+    addSymbolHint: 'Agregar símbolo (ej. TSLA, SOL-USD, MELI)',
+    uvIndexLabel: 'Índice UV',
+    gpuTempLabel: 'Temperatura GPU',
+    systemSounds: 'Sonidos del sistema',
 
     // Widget Registry Names & Descriptions
     w_clock_name: 'Reloj y Fecha',
@@ -313,6 +323,16 @@ const MESSAGES = {
     embedEmptyUrl: 'Enter an https:// URL above and click "Go & save" to persist this web widget.',
     embedEmptyHtml: 'Configure your custom HTML snippet from the widget settings icon.',
     invalidUrl: 'Only http:// or https:// URLs are allowed',
+    refresh: 'Refresh',
+    mute: 'Mute',
+    unmute: 'Unmute',
+    remove: 'Remove',
+    pause: 'Pause',
+    resetItem: 'Reset',
+    addSymbolHint: 'Add symbol (e.g. TSLA, SOL-USD, AAPL)',
+    uvIndexLabel: 'UV Index',
+    gpuTempLabel: 'GPU Temperature',
+    systemSounds: 'System Sounds',
 
     // Widget Registry Names & Descriptions
     w_clock_name: 'Clock & Date',
@@ -358,4 +378,97 @@ export function createI18nValue(lang: Language): I18nContextValue {
 
 export function useI18n(): I18nContextValue {
   return useContext(I18nContext);
+}
+
+const DEFAULT_WIDGET_TITLE_KEYS: Record<string, MessageKey> = {
+  reloj: 'w_clock_name',
+  'reloj y fecha': 'w_clock_name',
+  clima: 'w_weather_name',
+  'rendimiento del sistema': 'w_performance_name',
+  'rendimiento (gpu, ram, wi-fi, cpu)': 'w_performance_name',
+  'btc y acciones': 'w_market_name',
+  'gráfico btc y acciones': 'w_market_name',
+  'atajos windows': 'w_shortcuts_name',
+  'audio por aplicación': 'w_audio_name',
+  'temporizador y cronómetro': 'w_timers_name',
+  'widget web personalizado': 'w_embed_name',
+  'web / html personalizado': 'w_embed_name',
+  clock: 'w_clock_name',
+  'clock & date': 'w_clock_name',
+  weather: 'w_weather_name',
+  'system performance': 'w_performance_name',
+  'btc & stocks': 'w_market_name',
+  'btc & stocks chart': 'w_market_name',
+  'windows shortcuts': 'w_shortcuts_name',
+  'per-app audio': 'w_audio_name',
+  'per-app audio mixer': 'w_audio_name',
+  'timer & stopwatch': 'w_timers_name',
+  'custom web / html': 'w_embed_name',
+};
+
+const TYPE_TITLE_KEY: Record<string, MessageKey> = {
+  clock: 'w_clock_name',
+  timers: 'w_timers_name',
+  weather: 'w_weather_name',
+  performance: 'w_performance_name',
+  'market-chart': 'w_market_name',
+  shortcuts: 'w_shortcuts_name',
+  'audio-mixer': 'w_audio_name',
+  'custom-embed': 'w_embed_name',
+};
+
+export function localizeWidgetTitle(
+  title: string | undefined,
+  type: string,
+  t: (k: MessageKey) => string
+): string {
+  const raw = (title || '').trim();
+  if (!raw) {
+    return TYPE_TITLE_KEY[type] ? t(TYPE_TITLE_KEY[type]) : type;
+  }
+  const matched = DEFAULT_WIDGET_TITLE_KEYS[raw.toLowerCase()];
+  if (matched) return t(matched);
+  return raw;
+}
+
+export function localizePageName(name: string, lang: Language): string {
+  const lower = name.trim().toLowerCase();
+  if (lower === 'principal' || lower === 'main') {
+    return lang === 'es' ? 'Principal' : 'Main';
+  }
+  return name;
+}
+
+const SHORTCUT_TRANSLATIONS: Record<string, { es: string; en: string }> = {
+  descargas: { es: 'Descargas', en: 'Downloads' },
+  downloads: { es: 'Descargas', en: 'Downloads' },
+  documentos: { es: 'Documentos', en: 'Documents' },
+  documents: { es: 'Documentos', en: 'Documents' },
+  escritorio: { es: 'Escritorio', en: 'Desktop' },
+  desktop: { es: 'Escritorio', en: 'Desktop' },
+  proyectos: { es: 'Proyectos', en: 'Projects' },
+  projects: { es: 'Proyectos', en: 'Projects' },
+  explorador: { es: 'Explorador', en: 'Explorer' },
+  explorer: { es: 'Explorador', en: 'Explorer' },
+  'monitor tareas': { es: 'Monitor Tareas', en: 'Task Manager' },
+  'administrador de tareas': { es: 'Admin. Tareas', en: 'Task Manager' },
+  'task manager': { es: 'Monitor Tareas', en: 'Task Manager' },
+  calculadora: { es: 'Calculadora', en: 'Calculator' },
+  calculator: { es: 'Calculadora', en: 'Calculator' },
+  notas: { es: 'Notas', en: 'Notepad' },
+  'bloc de notas': { es: 'Bloc de notas', en: 'Notepad' },
+  notepad: { es: 'Notas', en: 'Notepad' },
+};
+
+export function localizeShortcutLabel(label: string, lang: Language): string {
+  const entry = SHORTCUT_TRANSLATIONS[label.trim().toLowerCase()];
+  return entry ? entry[lang] : label;
+}
+
+export function localizeAudioAppName(name: string, t: (k: MessageKey) => string): string {
+  const lower = name.trim().toLowerCase();
+  if (lower === 'sonidos del sistema' || lower === 'system sounds') {
+    return t('systemSounds');
+  }
+  return name;
 }

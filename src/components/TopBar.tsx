@@ -13,7 +13,7 @@ import {
   Undo2,
   X,
 } from 'lucide-react';
-import { useI18n } from '../lib/i18n';
+import { localizePageName, useI18n } from '../lib/i18n';
 import { hideToTray, startWindowDragging, toggleMaximizeWindow } from '../lib/tauri';
 import type { DashboardPage, MonitorInfo } from '../types/dashboard';
 
@@ -56,7 +56,7 @@ export function TopBar({
   onOpenSettings,
   onOpenDiagnostics,
 }: TopBarProps) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [draftName, setDraftName] = useState('');
 
@@ -129,15 +129,15 @@ export function TopBar({
                       type="button"
                       onClick={() => onSelectPage(p.id)}
                       onDoubleClick={() => startRename(p)}
-                      title="Doble clic para renombrar pestaña"
+                      title={t('renameTabHint')}
                       className="px-3 py-1 text-xs font-medium"
                     >
-                      {p.name}
+                      {localizePageName(p.name, lang)}
                     </button>
                     <button
                       type="button"
                       onClick={() => startRename(p)}
-                      title={`Renombrar "${p.name}"`}
+                      title={`${t('renameTab')} "${localizePageName(p.name, lang)}"`}
                       className={`p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] ${
                         active
                           ? 'opacity-65 hover:opacity-100'
@@ -150,7 +150,7 @@ export function TopBar({
                       <button
                         type="button"
                         onClick={() => onDeletePage(p.id)}
-                        title={`Eliminar "${p.name}"`}
+                        title={`${t('deleteTab')} "${localizePageName(p.name, lang)}"`}
                         className="pr-1.5 text-[var(--text-muted)] opacity-0 hover:text-[var(--negative)] group-hover/tab:opacity-100"
                       >
                         <X className="h-3 w-3" />
@@ -165,7 +165,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onAddPage}
-            title="Agregar nueva pestaña"
+            title={t('addTab')}
             className="flex shrink-0 items-center justify-center rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -217,7 +217,7 @@ export function TopBar({
                 key={m.index}
                 type="button"
                 onClick={() => onMoveMonitor(m.index)}
-                title={`Mover a Monitor ${m.index + 1} (${m.width}×${m.height})`}
+                title={`${t('moveToMonitor')} ${m.index + 1} (${m.width}×${m.height})`}
                 className="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
               >
                 <Monitor className="h-3 w-3" />
@@ -230,7 +230,7 @@ export function TopBar({
         <button
           type="button"
           onClick={onToggleBorderless}
-          title={borderless ? 'Cambiar a ventana con bordes' : 'Cambiar a sin bordes'}
+          title={borderless ? t('toggleBorderlessOff') : t('toggleBorderlessOn')}
           className="rounded-[var(--radius-control)] p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
         >
           {borderless ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
@@ -239,7 +239,7 @@ export function TopBar({
         <button
           type="button"
           onClick={onOpenDiagnostics}
-          title="Diagnóstico y registro de eventos"
+          title={t('diagnostics')}
           className="rounded-[var(--radius-control)] p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
         >
           <Activity className="h-4 w-4" />
@@ -248,7 +248,7 @@ export function TopBar({
         <button
           type="button"
           onClick={onOpenSettings}
-          title="Ajustes y temas"
+          title={t('settings')}
           className="rounded-[var(--radius-control)] p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
         >
           <Settings className="h-4 w-4" />
@@ -259,7 +259,7 @@ export function TopBar({
         <button
           type="button"
           onClick={() => void hideToTray()}
-          title="Ocultar en la bandeja del sistema"
+          title={t('hideToTray')}
           className="rounded-[var(--radius-control)] p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
         >
           <Minus className="h-4 w-4" />
@@ -267,7 +267,7 @@ export function TopBar({
         <button
           type="button"
           onClick={() => void toggleMaximizeWindow()}
-          title="Maximizar / Restaurar"
+          title={t('maximizeRestore')}
           className="rounded-[var(--radius-control)] p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
         >
           <Square className="h-3.5 w-3.5" />
@@ -275,7 +275,7 @@ export function TopBar({
         <button
           type="button"
           onClick={() => void hideToTray()}
-          title="Ocultar en la bandeja del sistema"
+          title={t('hideToTray')}
           className="rounded-[var(--radius-control)] p-1.5 text-[var(--text-secondary)] hover:bg-[var(--negative)] hover:text-white"
         >
           <X className="h-4 w-4" />

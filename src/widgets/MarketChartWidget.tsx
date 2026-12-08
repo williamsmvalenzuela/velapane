@@ -137,7 +137,7 @@ export function MarketChartWidget({ widget, onUpdateConfig }: WidgetProps) {
                 <button
                   type="button"
                   onClick={() => handleRemoveSymbol(sym)}
-                  title={`Quitar ${sym}`}
+                  title={`${t('remove')} ${sym}`}
                   className="pr-1.5 text-[var(--text-muted)] opacity-0 hover:text-[var(--negative)] group-hover:opacity-100"
                 >
                   <X className="h-3 w-3" />
@@ -173,7 +173,7 @@ export function MarketChartWidget({ widget, onUpdateConfig }: WidgetProps) {
           <button
             type="button"
             onClick={() => setAdding(true)}
-            title="Agregar símbolo (ej. TSLA, SOL-USD, MELI)"
+            title={t('addSymbolHint')}
             className="flex items-center gap-1 rounded-lg bg-[var(--bg-tile)] px-2 py-1 text-xs text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -242,7 +242,7 @@ export function MarketChartWidget({ widget, onUpdateConfig }: WidgetProps) {
           <button
             type="button"
             onClick={() => void load(false)}
-            title="Actualizar gráfico"
+            title={t('refresh')}
             className="ml-0.5 rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />

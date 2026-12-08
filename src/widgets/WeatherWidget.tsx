@@ -15,12 +15,12 @@ import {
   SunMedium,
   Thermometer,
 } from 'lucide-react';
-import { useI18n } from '../lib/i18n';
+import { useI18n, type MessageKey } from '../lib/i18n';
 import { fetchWeather } from '../lib/tauri';
 import type { WeatherData, WidgetProps } from '../types/dashboard';
 
 interface WeatherTheme {
-  label: string;
+  labelKey: MessageKey;
   Icon: typeof Sun;
   background: string;
   orbStyle: string;
@@ -29,11 +29,10 @@ interface WeatherTheme {
 }
 
 function getWeatherTheme(code: number, isDay: boolean): WeatherTheme {
-  // Clear sky
   if (code === 0) {
     return isDay
       ? {
-          label: 'Despejado',
+          labelKey: 'wxClearDay',
           Icon: Sun,
           background: 'linear-gradient(145deg, #0b4a8b 0%, #1d6fb8 52%, #3a8fd4 100%)',
           orbStyle: 'radial-gradient(circle, rgba(253, 224, 71, 0.55) 0%, rgba(251, 146, 60, 0.16) 45%, transparent 72%)',
@@ -41,7 +40,7 @@ function getWeatherTheme(code: number, isDay: boolean): WeatherTheme {
           iconColor: '#fde047',
         }
       : {
-          label: 'Noche despejada',
+          labelKey: 'wxClearNight',
           Icon: Moon,
           background: 'linear-gradient(150deg, #070b1a 0%, #0f1b3d 55%, #162650 100%)',
           orbStyle: 'radial-gradient(circle, rgba(147, 197, 253, 0.30) 0%, rgba(56, 189, 248, 0.08) 50%, transparent 72%)',
@@ -49,11 +48,10 @@ function getWeatherTheme(code: number, isDay: boolean): WeatherTheme {
           iconColor: '#bae6fd',
         };
   }
-  // Partly cloudy / overcast
   if (code <= 3) {
     return isDay
       ? {
-          label: code === 3 ? 'Nublado' : 'Parcialmente nublado',
+          labelKey: code === 3 ? 'wxCloudy' : 'wxPartlyCloudy',
           Icon: code === 3 ? Cloud : CloudSun,
           background: 'linear-gradient(145deg, #1e3a5f 0%, #335c81 55%, #4a7699 100%)',
           orbStyle: 'radial-gradient(circle, rgba(254, 240, 138, 0.32) 0%, transparent 68%)',
@@ -61,7 +59,7 @@ function getWeatherTheme(code: number, isDay: boolean): WeatherTheme {
           iconColor: '#fde68a',
         }
       : {
-          label: code === 3 ? 'Noche nublada' : 'Parcialmente nublado',
+          labelKey: code === 3 ? 'wxCloudyNight' : 'wxPartlyCloudy',
           Icon: code === 3 ? Cloud : CloudMoon,
           background: 'linear-gradient(150deg, #0b1120 0%, #172338 55%, #22304a 100%)',
           orbStyle: 'radial-gradient(circle, rgba(148, 163, 184, 0.22) 0%, transparent 68%)',
@@ -69,10 +67,9 @@ function getWeatherTheme(code: number, isDay: boolean): WeatherTheme {
           iconColor: '#cbd5e1',
         };
   }
-  // Fog
   if (code <= 48) {
     return {
-      label: 'Niebla',
+      labelKey: 'wxFog',
       Icon: CloudFog,
       background: isDay
         ? 'linear-gradient(145deg, #334155 0%, #475569 55%, #64748b 100%)'
@@ -82,10 +79,9 @@ function getWeatherTheme(code: number, isDay: boolean): WeatherTheme {
       iconColor: '#e2e8f0',
     };
   }
-  // Drizzle / Rain
   if (code <= 67 || (code >= 80 && code <= 82)) {
     return {
-      label: code <= 57 ? 'Llovizna' : 'Lluvia',
+      labelKey: code <= 57 ? 'wxDrizzle' : 'wxRain',
       Icon: code <= 57 ? CloudDrizzle : CloudRain,
       background: isDay
         ? 'linear-gradient(150deg, #132a45 0%, #1d4468 55%, #27587e 100%)'
@@ -95,10 +91,9 @@ function getWeatherTheme(code: number, isDay: boolean): WeatherTheme {
       iconColor: '#7dd3fc',
     };
   }
-  // Snow
   if (code <= 77 || (code >= 85 && code <= 86)) {
     return {
-      label: 'Nieve',
+      labelKey: 'wxSnow',
       Icon: CloudSnow,
       background: isDay
         ? 'linear-gradient(145deg, #27476e 0%, #446f99 55%, #6994ba 100%)'
@@ -108,9 +103,8 @@ function getWeatherTheme(code: number, isDay: boolean): WeatherTheme {
       iconColor: '#e0f2fe',
     };
   }
-  // Storm
   return {
-    label: 'Tormenta',
+    labelKey: 'wxStorm',
     Icon: CloudLightning,
     background: 'linear-gradient(150deg, #0c101c 0%, #1c2238 55%, #2a2f4d 100%)',
     orbStyle: 'radial-gradient(circle, rgba(251, 191, 36, 0.30) 0%, transparent 65%)',
@@ -128,12 +122,12 @@ function smallHourIcon(code: number, isDay: boolean) {
   return CloudLightning;
 }
 
-function uvBadgeColor(uv: number): { color: string; label: string } {
-  if (uv < 3) return { color: '#4ade80', label: 'Bajo' };
-  if (uv < 6) return { color: '#facc15', label: 'Mod' };
-  if (uv < 8) return { color: '#fb923c', label: 'Alto' };
-  if (uv < 11) return { color: '#f87171', label: 'Muy alto' };
-  return { color: '#e879f9', label: 'Extremo' };
+function uvBadgeColor(uv: number): { color: string; labelKey: MessageKey } {
+  if (uv < 3) return { color: '#4ade80', labelKey: 'uvLow' };
+  if (uv < 6) return { color: '#facc15', labelKey: 'uvMod' };
+  if (uv < 8) return { color: '#fb923c', labelKey: 'uvHigh' };
+  if (uv < 11) return { color: '#f87171', labelKey: 'uvVeryHigh' };
+  return { color: '#e879f9', labelKey: 'uvExtreme' };
 }
 
 const STARS = [
@@ -263,14 +257,14 @@ export function WeatherWidget({ widget }: WidgetProps) {
           <div className="truncate text-sm font-semibold tracking-tight text-white">
             {data.city}
           </div>
-          <div className="text-xs text-white/75">{theme.label}</div>
+          <div className="text-xs text-white/75">{t(theme.labelKey)}</div>
         </div>
         <div className="flex items-center gap-1.5 pr-6">
           <HeroIcon className="h-7 w-7 drop-shadow-sm" style={{ color: theme.iconColor }} />
           <button
             type="button"
             onClick={() => void load()}
-            title="Actualizar clima"
+            title={t('refresh')}
             className="rounded-lg p-1 text-white/65 hover:bg-white/10 hover:text-white"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -299,7 +293,7 @@ export function WeatherWidget({ widget }: WidgetProps) {
             const uv = uvBadgeColor(data.uvIndex);
             return (
               <span
-                title={`Índice UV: ${data.uvIndex.toFixed(1)} (${uv.label})`}
+                title={`${t('uvIndexLabel')}: ${data.uvIndex.toFixed(1)} (${t(uv.labelKey)})`}
                 className="flex items-center gap-1 rounded-full bg-black/20 px-2 py-0.5 font-mono-num backdrop-blur-sm"
               >
                 <SunMedium className="h-3 w-3" style={{ color: uv.color }} />

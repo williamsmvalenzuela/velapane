@@ -17,6 +17,17 @@
   <img src="https://img.shields.io/badge/License-MIT-22C55E?style=flat-square" alt="MIT License" />
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/velapane-dashboard-en.jpg" alt="VelaPane live dashboard (English)" width="960" />
+</p>
+
+<details>
+  <summary><b>Ver captura en Español / View Spanish UI screenshot</b></summary>
+  <p align="center">
+    <img src="docs/screenshots/velapane-dashboard-es.jpg" alt="VelaPane panel en vivo (Español)" width="960" />
+  </p>
+</details>
+
 ---
 
 ## Features

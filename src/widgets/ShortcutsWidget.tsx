@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { AppWindow, FolderOpen, Globe, Plus, Trash2 } from 'lucide-react';
-import { useI18n } from '../lib/i18n';
+import { localizeShortcutLabel, useI18n } from '../lib/i18n';
 import { appendLog, launchShortcut, pickFileOrFolder } from '../lib/tauri';
 import type { ShortcutItem, WidgetProps } from '../types/dashboard';
 
 export function ShortcutsWidget({ widget, editMode, onUpdateConfig }: WidgetProps) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const items = useMemo<ShortcutItem[]>(() => {
     const raw = widget.config.items;
     return Array.isArray(raw) ? (raw as ShortcutItem[]) : [];
@@ -149,14 +149,14 @@ export function ShortcutsWidget({ widget, editMode, onUpdateConfig }: WidgetProp
                     <Icon className="h-4 w-4" />
                   </span>
                   <span className="truncate text-xs font-medium text-[var(--text-primary)]">
-                    {item.label}
+                    {localizeShortcutLabel(item.label, lang)}
                   </span>
                 </button>
                 {editMode && (
                   <button
                     type="button"
                     onClick={() => handleDelete(item.id)}
-                    title="Eliminar atajo"
+                    title={t('remove')}
                     className="absolute right-1.5 top-1.5 rounded-lg bg-[var(--bg-surface)]/80 p-1 text-[var(--text-muted)] hover:text-[var(--negative)]"
                   >
                     <Trash2 className="h-3.5 w-3.5" />

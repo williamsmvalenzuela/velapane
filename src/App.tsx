@@ -7,7 +7,12 @@ import { SettingsModal } from './components/SettingsModal';
 import { TopBar } from './components/TopBar';
 import { WidgetConfigModal } from './components/WidgetConfigModal';
 import { DEFAULT_CONFIG } from './lib/defaults';
-import { createI18nValue, detectDefaultLanguage, I18nContext } from './lib/i18n';
+import {
+  createI18nValue,
+  detectDefaultLanguage,
+  I18nContext,
+  localizeWidgetTitle,
+} from './lib/i18n';
 import {
   appendLog,
   listMonitors,
@@ -302,14 +307,14 @@ export function App() {
               {page.widgets.length === 0 ? (
                 <div className="flex h-[75vh] flex-col items-center justify-center gap-3 text-center">
                   <p className="text-sm text-[var(--text-secondary)]">
-                    Esta página aún no tiene widgets.
+                    {i18n.t('emptyPage')}
                   </p>
                   <button
                     type="button"
                     onClick={() => setShowAddWidget(true)}
                     className="rounded-[var(--radius-control)] bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[#070a0f]"
                   >
-                    Agregar primer widget
+                    {i18n.t('addFirstWidget')}
                   </button>
                 </div>
               ) : (
@@ -357,7 +362,7 @@ export function App() {
                                 )}
                                 {editMode && (
                                   <span className="text-xs font-medium text-white/90">
-                                    {w.title || def.name}
+                                    {localizeWidgetTitle(w.title, w.type, i18n.t)}
                                   </span>
                                 )}
                               </div>
@@ -365,7 +370,7 @@ export function App() {
                                 <button
                                   type="button"
                                   onClick={() => setEditingWidget(w)}
-                                  title="Configurar widget"
+                                  title={i18n.t('configureWidget')}
                                   className="rounded-lg bg-black/30 p-1.5 text-white/85 backdrop-blur-md hover:bg-black/50 hover:text-white"
                                 >
                                   <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -374,7 +379,7 @@ export function App() {
                                   <button
                                     type="button"
                                     onClick={() => handleDeleteWidget(page.id, w)}
-                                    title="Eliminar widget"
+                                    title={i18n.t('deleteWidget')}
                                     className="rounded-lg bg-black/30 p-1.5 text-white/85 backdrop-blur-md hover:bg-[var(--negative)] hover:text-white"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
@@ -403,7 +408,7 @@ export function App() {
                                   <GripHorizontal className="h-4 w-4 shrink-0 text-[var(--accent)]" />
                                 )}
                                 <h3 className="truncate text-xs font-medium text-[var(--text-secondary)]">
-                                  {w.title || def.name}
+                                  {localizeWidgetTitle(w.title, w.type, i18n.t)}
                                 </h3>
                               </div>
 
@@ -417,7 +422,7 @@ export function App() {
                                 <button
                                   type="button"
                                   onClick={() => setEditingWidget(w)}
-                                  title="Configurar widget"
+                                  title={i18n.t('configureWidget')}
                                   className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                                 >
                                   <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -426,7 +431,7 @@ export function App() {
                                   <button
                                     type="button"
                                     onClick={() => handleDeleteWidget(page.id, w)}
-                                    title="Eliminar widget"
+                                    title={i18n.t('deleteWidget')}
                                     className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--negative)]"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
