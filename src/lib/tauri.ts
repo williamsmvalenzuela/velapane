@@ -44,23 +44,23 @@ export async function getAudioSessions(): Promise<AudioStatePayload> {
       masterVolume: 72,
       masterMuted: false,
       sessions: [
-        { pid: 101, name: 'Chrome', volume: 85, muted: false, active: true },
-        { pid: 102, name: 'Spotify', volume: 60, muted: false, active: true },
-        { pid: 103, name: 'Discord', volume: 100, muted: false, active: false },
+        { id: 'exe:chrome', pid: 101, name: 'Google Chrome', volume: 85, muted: false, active: true, peak: 0.42 },
+        { id: 'exe:spotify', pid: 102, name: 'Spotify', volume: 60, muted: false, active: true, peak: 0.35 },
+        { id: 'exe:discord', pid: 103, name: 'Discord', volume: 100, muted: false, active: false, peak: 0 },
       ],
     };
   }
   return invoke<AudioStatePayload>('get_audio_sessions');
 }
 
-export async function setAppVolume(pid: number, volume: number): Promise<void> {
+export async function setAppVolume(appId: string, volume: number): Promise<void> {
   if (!isTauriRuntime()) return;
-  await invoke('set_app_volume', { pid, volume: Math.round(volume) });
+  await invoke('set_app_volume', { appId, volume: Math.round(volume) });
 }
 
-export async function setAppMute(pid: number, muted: boolean): Promise<void> {
+export async function setAppMute(appId: string, muted: boolean): Promise<void> {
   if (!isTauriRuntime()) return;
-  await invoke('set_app_mute', { pid, muted });
+  await invoke('set_app_mute', { appId, muted });
 }
 
 export async function setMasterVolume(volume: number): Promise<void> {

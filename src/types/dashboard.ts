@@ -82,11 +82,13 @@ export interface SystemMetrics {
 }
 
 export interface AudioAppSession {
+  id: string;
   pid: number;
   name: string;
   volume: number;
   muted: boolean;
   active: boolean;
+  peak: number;
 }
 
 export interface AudioStatePayload {
