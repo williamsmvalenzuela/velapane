@@ -125,6 +125,11 @@ export async function launchShortcut(target: string, args?: string): Promise<voi
   await invoke('launch_shortcut', { target, args: args || null });
 }
 
+export async function getShortcutIcons(targets: string[]): Promise<Record<string, string>> {
+  if (!isTauriRuntime() || targets.length === 0) return {};
+  return invoke<Record<string, string>>('get_shortcut_icons', { targets });
+}
+
 export async function pickFileOrFolder(directory: boolean): Promise<string | null> {
   if (!isTauriRuntime()) return null;
   const result = await openDialog({

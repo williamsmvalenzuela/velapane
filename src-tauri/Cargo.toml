@@ -1,6 +1,6 @@
 [package]
 name = "velapane"
-version = "2.1.0"
+version = "2.4.0"
 description = "VelaPane - Open-source customizable second-screen dashboard for Windows"
 authors = ["Williams Valenzuela"]
 license = "MIT"

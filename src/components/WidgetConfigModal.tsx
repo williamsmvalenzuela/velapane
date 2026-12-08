@@ -262,6 +262,17 @@ export function WidgetConfigModal({ widget, onSave, onClose }: WidgetConfigModal
             </label>
           )}
 
+          {widget.type === 'shortcuts' && (
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-[var(--bg-elevated)] px-3 py-2.5 text-xs text-[var(--text-primary)]">
+              <input
+                type="checkbox"
+                checked={Boolean(cfg.iconsOnly)}
+                onChange={(e) => update('iconsOnly', e.target.checked)}
+              />
+              <span>{t('iconsOnly')}</span>
+            </label>
+          )}
+
           {widget.type === 'custom-embed' && (
             <>
               <label className="flex flex-col gap-1.5">

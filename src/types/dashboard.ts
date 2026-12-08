@@ -17,6 +17,7 @@ export interface ShortcutItem {
   args?: string;
   kind: 'app' | 'folder' | 'url';
   color?: string;
+  customIcon?: string;
 }
 
 export interface WidgetInstance {

@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Plus, RefreshCw, TrendingDown, TrendingUp, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { GripVertical, Plus, RefreshCw, TrendingDown, TrendingUp, X } from 'lucide-react';
 import { buildSmoothLinePath } from '../lib/charts';
 import { useI18n } from '../lib/i18n';
-import { fetchMarketChart } from '../lib/tauri';
+import { appendLog, fetchMarketChart } from '../lib/tauri';
 import type { MarketQuote, WidgetProps } from '../types/dashboard';
 
 const RANGES = [
@@ -23,7 +23,7 @@ function formatPrice(value: number, currency: string): string {
   }).format(value);
 }
 
-export function MarketChartWidget({ widget, onUpdateConfig }: WidgetProps) {
+export function MarketChartWidget({ widget, editMode, onUpdateConfig }: WidgetProps) {
   const { locale, t } = useI18n();
   const symbols = useMemo(() => {
     const raw = widget.config.symbols;
@@ -41,6 +41,12 @@ export function MarketChartWidget({ widget, onUpdateConfig }: WidgetProps) {
   const [adding, setAdding] = useState(false);
   const [newSym, setNewSym] = useState('');
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const [draggingSym, setDraggingSym] = useState<string | null>(null);
+  const [dragOrder, setDragOrder] = useState<string[] | null>(null);
+
+  const dragOrderRef = useRef<string[] | null>(null);
+  const suppressClickRef = useRef(false);
+  const displayedSymbols = dragOrder ?? symbols;
 
   const load = useCallback(
     async (silent = false) => {
@@ -69,19 +75,93 @@ export function MarketChartWidget({ widget, onUpdateConfig }: WidgetProps) {
   const handleAddSymbol = () => {
     const clean = newSym.trim().toUpperCase();
     if (!clean) return;
-    const next = symbols.includes(clean) ? symbols : [...symbols, clean];
+    const isNew = !symbols.includes(clean);
+    const next = isNew ? [...symbols, clean] : symbols;
     onUpdateConfig({ symbols: next, activeSymbol: clean });
+    if (isNew) {
+      void appendLog('MARKET', `Símbolo agregado: ${clean}`);
+    }
     setNewSym('');
     setAdding(false);
   };
 
   const handleRemoveSymbol = (sym: string) => {
-    if (symbols.length <= 1) return;
+    if (!editMode || symbols.length <= 1) return;
     const next = symbols.filter((s) => s !== sym);
     onUpdateConfig({
       symbols: next,
       activeSymbol: activeSymbol === sym ? next[0] : activeSymbol,
     });
+    void appendLog('MARKET', `Símbolo eliminado: ${sym}`);
+  };
+
+  const handlePillPointerDown = (sym: string, e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || symbols.length <= 1) return;
+    // Ignore pointer down on the delete button
+    if ((e.target as HTMLElement).closest('button[data-remove-symbol]')) return;
+
+    const startX = e.clientX;
+    const startY = e.clientY;
+    let isDragging = false;
+    dragOrderRef.current = [...symbols];
+
+    const onPointerMove = (moveEvent: PointerEvent) => {
+      const dx = moveEvent.clientX - startX;
+      const dy = moveEvent.clientY - startY;
+
+      if (!isDragging) {
+        if (Math.hypot(dx, dy) < 6) return;
+        isDragging = true;
+        suppressClickRef.current = true;
+        setDraggingSym(sym);
+        setDragOrder([...symbols]);
+      }
+
+      const hoveredEl = document.elementFromPoint(moveEvent.clientX, moveEvent.clientY);
+      const pillEl = hoveredEl?.closest<HTMLElement>('[data-symbol-pill]');
+      const targetSym = pillEl?.dataset.symbolPill;
+      const current = dragOrderRef.current;
+
+      if (!targetSym || !current || targetSym === sym) return;
+      const fromIdx = current.indexOf(sym);
+      const toIdx = current.indexOf(targetSym);
+      if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return;
+
+      const reordered = [...current];
+      const [moved] = reordered.splice(fromIdx, 1);
+      reordered.splice(toIdx, 0, moved);
+      dragOrderRef.current = reordered;
+      setDragOrder(reordered);
+    };
+
+    const finishDrag = () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', finishDrag);
+      window.removeEventListener('pointercancel', finishDrag);
+
+      const finalOrder = dragOrderRef.current;
+      dragOrderRef.current = null;
+      setDraggingSym(null);
+      setDragOrder(null);
+
+      if (isDragging) {
+        const changed =
+          finalOrder &&
+          finalOrder.length === symbols.length &&
+          finalOrder.some((item, idx) => item !== symbols[idx]);
+        if (changed && finalOrder) {
+          onUpdateConfig({ symbols: finalOrder });
+          void appendLog('MARKET', `Orden de símbolos actualizado: ${finalOrder.join(', ')}`);
+        }
+        setTimeout(() => {
+          suppressClickRef.current = false;
+        }, 0);
+      }
+    };
+
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', finishDrag);
+    window.addEventListener('pointercancel', finishDrag);
   };
 
   const points = quote?.points ?? [];
@@ -114,31 +194,56 @@ export function MarketChartWidget({ widget, onUpdateConfig }: WidgetProps) {
   return (
     <div className="flex h-full flex-col gap-3">
       {/* Borderless symbol pills */}
-      <div className="flex flex-wrap items-center gap-1.5">
-        {symbols.map((sym) => {
+      <div className="flex flex-wrap items-center gap-1.5 select-none">
+        {displayedSymbols.map((sym) => {
           const selected = sym === activeSymbol;
+          const isBeingDragged = draggingSym === sym;
           return (
             <div
               key={sym}
-              className={`group flex items-center rounded-lg text-xs transition-colors ${
+              data-symbol-pill={sym}
+              onPointerDown={(e) => handlePillPointerDown(sym, e)}
+              title={symbols.length > 1 ? t('dragToReorder') : undefined}
+              className={`group flex items-center rounded-lg text-xs transition-all ${
                 selected
                   ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
                   : 'bg-[var(--bg-tile)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+              } ${
+                isBeingDragged
+                  ? 'z-10 scale-105 cursor-grabbing opacity-85 ring-1 ring-[var(--accent)] shadow-md'
+                  : symbols.length > 1
+                    ? editMode
+                      ? 'cursor-grab'
+                      : 'cursor-pointer'
+                    : ''
               }`}
             >
+              {editMode && symbols.length > 1 && (
+                <span className="pl-1.5 text-[var(--text-muted)]">
+                  <GripVertical className="h-3 w-3" />
+                </span>
+              )}
               <button
                 type="button"
-                onClick={() => onUpdateConfig({ activeSymbol: sym })}
-                className="px-2.5 py-1 font-mono-num font-semibold"
+                onClick={() => {
+                  if (suppressClickRef.current) return;
+                  onUpdateConfig({ activeSymbol: sym });
+                }}
+                className={`${editMode && symbols.length > 1 ? 'px-1.5' : 'px-2.5'} py-1 font-mono-num font-semibold`}
               >
                 {sym.replace('-USD', '')}
               </button>
-              {symbols.length > 1 && (
+              {editMode && symbols.length > 1 && (
                 <button
                   type="button"
-                  onClick={() => handleRemoveSymbol(sym)}
+                  data-remove-symbol="true"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleRemoveSymbol(sym);
+                  }}
                   title={`${t('remove')} ${sym}`}
-                  className="pr-1.5 text-[var(--text-muted)] opacity-0 hover:text-[var(--negative)] group-hover:opacity-100"
+                  className="pr-1.5 text-[var(--text-muted)] transition-colors hover:text-[var(--negative)]"
                 >
                   <X className="h-3 w-3" />
                 </button>

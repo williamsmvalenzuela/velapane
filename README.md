@@ -39,9 +39,9 @@
   - **Clock & Date:** Dual digital (`HH:MM:SS`) + minimalist live analog dial, atmospheric time-of-day backdrop, configurable local timezone, and optional second **World Clock**.
   - **Weather:** Dynamic day/night atmospheric sky (clear, stars, rain, storm, fog, snow), current temperature, humidity, color-coded **UV Index**, and **next 4 hours** forecast (Open-Meteo, no API key required).
   - **System Performance:** Silky 60 fps Canvas waveforms (non-blocking background GPU thread) with selectable metrics (**GPU** load/VRAM + thermal color scale, **RAM**, **Wi-Fi** down/up, **CPU**).
-  - **BTC & Stocks Chart:** Smooth spline charts with real-time polling (5 s crypto / 10 s stocks), TradingView-aligned daily closes (`00:00 UTC` for crypto via Binance, `16:00 ET` regular close for US equities via Yahoo Finance), and editable watchlist.
+  - **BTC & Stocks Chart:** Smooth spline charts with real-time polling (5 s crypto / 10 s stocks), TradingView-aligned daily closes (`00:00 UTC` for crypto via Binance, `16:00 ET` regular close for US equities via Yahoo Finance), drag-to-reorder symbol pills, and edit-mode-only deletion to prevent accidental removals.
   - **Per-App Audio Mixer:** Native Windows Core Audio (`IAudioSessionManager2`) mixer for Master volume and every open app.
-  - **Windows Shortcuts:** Pre-populated with common Windows folders and tools (`Downloads`, `Documents`, `Desktop`, `Explorer`, `Terminal`, `Task Manager`, `Calculator`, `Notepad`) plus visual file/folder picker.
+  - **Windows Shortcuts:** Pre-populated with common Windows folders and tools (`Downloads`, `Documents`, `Desktop`, `Explorer`, `Terminal`, `Task Manager`, `Calculator`, `Notepad`), automatic native Windows app/folder icon extraction (plus favicons for URLs), custom icon & color editor, drag-to-reorder tiles, and a frameless **Icons-only** mode.
   - **Timer & Stopwatch:** Run multiple countdown timers (with presets & chime) and stopwatches simultaneously.
   - **Custom Web / HTML:** Embed any `https://` URL or sandboxed HTML snippet without recompiling.
 - **Persistent Diagnostics:** Rotating log at `%APPDATA%\VelaPane\logs\app.log` with an in-app Diagnostics viewer (**Copy Log**, **Clear**, **Open folder**).

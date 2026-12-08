@@ -292,6 +292,7 @@ pub fn run() {
             market::fetch_market_chart,
             market::fetch_weather,
             shortcuts::launch_shortcut,
+            shortcuts::get_shortcut_icons,
             storage::load_config,
             storage::save_config,
             logger::get_logs,

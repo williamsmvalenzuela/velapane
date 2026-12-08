@@ -4020,7 +4020,7 @@ dependencies = [
 
 [[package]]
 name = "velapane"
-version = "2.1.0"
+version = "2.4.0"
 dependencies = [
  "chrono",
  "reqwest 0.12.28",
